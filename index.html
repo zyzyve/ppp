@@ -1,0 +1,1263 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>삼성 제품 대시보드</title>
+<style>
+:root {
+  --ground: #F5F6F8;
+  --card: #FFFFFF;
+  --fill: #F1F3F5;
+  --text: #111214;
+  --quiet: #666C75;
+  --faint: #98A0AA;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --red: #D93025;
+  --amber: #B26A00;
+  --green: #188038;
+  --blue-dot: #1D4ED8;
+  --shadow: 0 10px 30px rgb(0 0 0 / .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0F1115;
+    --card: #1A1D23;
+    --fill: rgb(255 255 255 / .08);
+    --text: #F4F5F7;
+    --quiet: #B4BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+    --red: #F28B82;
+    --amber: #FDD663;
+    --green: #81C995;
+    --blue-dot: #7AA7FF;
+    --shadow: 0 12px 36px rgb(0 0 0 / .55);
+  }
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--ground);
+  color: var(--text);
+  font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  -webkit-tap-highlight-color: transparent;
+}
+body {
+  padding-bottom: calc(36px + env(safe-area-inset-bottom));
+}
+
+.icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon.sm { width: 15px; height: 15px; }
+
+.wrap {
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 18px 16px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Header */
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.brand-mark {
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #1428A0, #2563EB);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.brand-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.brand-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--quiet);
+}
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Buttons */
+button, .btn-link {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  border: 0;
+  margin: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+button:active, .btn-link:active { transform: scale(.97); }
+button.primary, .btn-link.primary {
+  background: var(--key);
+  color: var(--on-key);
+}
+button.danger { color: var(--red); }
+button.icon-btn { width: 42px; padding: 0; }
+button.small, .btn-link.small { min-height: 38px; padding: 0 12px; font-size: 13px; }
+
+/* Controls */
+.controls-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.search-box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+.search-box .icon {
+  position: absolute;
+  left: 13px;
+  color: var(--quiet);
+  pointer-events: none;
+}
+.search-input {
+  width: 100%;
+  min-height: 42px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--text);
+  padding: 0 40px 0 40px;
+  font-family: inherit;
+  font-size: 14px;
+  appearance: none;
+  outline: none;
+}
+.search-input::placeholder { color: var(--faint); }
+.search-input:focus { box-shadow: 0 0 0 2px var(--key); }
+.search-clear {
+  position: absolute;
+  right: 4px;
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--quiet);
+  display: none;
+}
+.search-clear.show { display: inline-flex; }
+
+.product-strip {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.product-strip::-webkit-scrollbar { display: none; }
+.prod-chip {
+  flex: 0 0 auto;
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.prod-chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+/* Hero card */
+.hero-card {
+  border-radius: 20px;
+  padding: 22px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 88% 18%, rgb(59 130 246 / .36), transparent 44%),
+    radial-gradient(circle at 12% 92%, rgb(20 40 160 / .45), transparent 52%),
+    linear-gradient(135deg, #0E1320 0%, #151D30 55%, #111827 100%);
+  color: #FFFFFF;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hero-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.hero-meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: rgb(255 255 255 / .78);
+}
+.hero-badge {
+  background: rgb(255 255 255 / .14);
+  color: #FFFFFF;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-weight: 600;
+}
+.hero-title {
+  margin: 7px 0 4px;
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+.hero-model {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(255 255 255 / .76);
+}
+.hero-price-row {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.hero-price {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.hero-price .unit {
+  font-size: 16px;
+  font-weight: 500;
+  color: rgb(255 255 255 / .76);
+  margin-left: 2px;
+}
+.hero-price-sub {
+  font-size: 13px;
+  color: rgb(255 255 255 / .74);
+}
+.hero-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.hero-stat {
+  background: rgb(255 255 255 / .11);
+  border-radius: 12px;
+  padding: 11px 12px;
+  min-width: 0;
+}
+.hero-stat-label {
+  font-size: 11px;
+  color: rgb(255 255 255 / .72);
+  margin-bottom: 4px;
+}
+.hero-stat-val {
+  font-size: 13px;
+  font-weight: 600;
+  color: #FFFFFF;
+  line-height: 1.3;
+}
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.hero-card button,
+.hero-card .btn-link {
+  background: rgb(255 255 255 / .14);
+  color: #FFFFFF;
+}
+.hero-card button.primary,
+.hero-card .btn-link.primary {
+  background: #FFFFFF;
+  color: #111214;
+}
+
+/* Tabs */
+.tab-bar {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.tab-bar::-webkit-scrollbar { display: none; }
+.tab-btn {
+  flex: 1 0 auto;
+  min-height: 42px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: var(--card);
+  color: var(--quiet);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.tab-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+.tab-count {
+  font-size: 12px;
+  opacity: .75;
+}
+
+/* Cards */
+.card {
+  background: var(--card);
+  border-radius: 20px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.card-title { margin: 0; font-size: 16px; font-weight: 700; }
+.card-sub { margin: 2px 0 0; font-size: 12px; color: var(--quiet); }
+
+/* Specs */
+.spec-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.spec-group-name {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--quiet);
+  margin: 0 0 6px;
+}
+.spec-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--fill);
+  min-height: 44px;
+}
+.spec-row-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.spec-key { font-size: 12px; color: var(--quiet); }
+.spec-val { font-size: 14px; font-weight: 600; line-height: 1.4; }
+.row-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+.row-actions button {
+  width: 34px;
+  min-height: 34px;
+  padding: 0;
+  background: transparent;
+  color: var(--quiet);
+  border-radius: 8px;
+}
+.row-actions button.del:hover,
+.row-actions button.del:active { color: var(--red); }
+
+/* Sales Guide */
+.guide-list { display: flex; flex-direction: column; gap: 10px; }
+.guide-item {
+  background: var(--fill);
+  border-radius: 14px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.guide-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.guide-tag-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot.point { background: var(--blue-dot); }
+.dot.target { background: var(--green); }
+.dot.compare { background: var(--amber); }
+.dot.caution { background: var(--red); }
+.guide-title { margin: 0; font-size: 15px; font-weight: 700; line-height: 1.35; }
+.guide-body { margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap; }
+
+/* FAQ */
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-item { background: var(--fill); border-radius: 14px; overflow: hidden; }
+.faq-trigger {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  background: transparent;
+  color: var(--text);
+  justify-content: space-between;
+  text-align: left;
+  border-radius: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+.faq-trigger .icon { color: var(--quiet); transition: transform 150ms ease-out; }
+.faq-item.open .faq-trigger .icon { transform: rotate(180deg); }
+.faq-answer-wrap { display: none; padding: 0 14px 14px; }
+.faq-item.open .faq-answer-wrap { display: block; }
+.faq-answer { margin: 0; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+.faq-foot { margin-top: 10px; display: flex; justify-content: flex-end; gap: 6px; }
+
+/* Compare table */
+.table-scroll { overflow-x: auto; min-width: 0; -webkit-overflow-scrolling: touch; }
+.cmp-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 520px; }
+.cmp-table th, .cmp-table td { text-align: left; padding: 11px 10px; vertical-align: top; }
+.cmp-table th { font-size: 12px; font-weight: 700; color: var(--quiet); background: var(--fill); }
+.cmp-table th:first-child { border-radius: 10px 0 0 10px; }
+.cmp-table th:last-child { border-radius: 0 10px 10px 0; }
+.cmp-table td.label-col { color: var(--quiet); font-weight: 600; width: 120px; white-space: nowrap; }
+.cmp-table td.active-col { background: var(--fill); font-weight: 600; }
+
+/* Data notice */
+.data-bar {
+  background: var(--card);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.data-bar-text { flex: 1; min-width: 220px; }
+.data-bar-title { margin: 0 0 2px; font-size: 14px; font-weight: 700; }
+.data-bar-desc { margin: 0; font-size: 12px; color: var(--quiet); line-height: 1.45; }
+.data-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.empty-state { padding: 28px 16px; text-align: center; color: var(--quiet); font-size: 14px; }
+
+/* Modal */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .44);
+  display: none;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 50;
+  padding: 16px 12px calc(12px + env(safe-area-inset-bottom));
+}
+.sheet-backdrop.open { display: flex; }
+.sheet {
+  width: 100%;
+  max-width: 520px;
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 22px;
+  padding: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet-title { margin: 0; font-size: 17px; font-weight: 700; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 12px; font-weight: 600; color: var(--quiet); }
+.field input, .field select, .field textarea {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fill);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 14px;
+  padding: 11px 12px;
+  min-height: 42px;
+  appearance: none;
+  outline: none;
+}
+.field textarea { min-height: 88px; resize: vertical; line-height: 1.45; }
+.field input:focus, .field select:focus, .field textarea:focus { box-shadow: 0 0 0 2px var(--key); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.sheet-foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(12px);
+  background: var(--key);
+  color: var(--on-key);
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  z-index: 60;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (min-width: 760px) {
+  .wrap { padding: 26px 24px 0; gap: 18px; }
+  .controls-bar { flex-direction: row; align-items: center; }
+  .search-box { width: 280px; flex-shrink: 0; }
+  .hero-card { padding: 26px; }
+  .hero-title { font-size: 28px; }
+  .spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .sheet-backdrop { align-items: center; }
+}
+@media (max-width: 480px) {
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+  .hero-stats .hero-stat:last-child { grid-column: 1 / -1; }
+  .field-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="13" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="18" x2="12" y2="21"/></svg>
+      </span>
+      <div>
+        <h1 class="brand-title">삼성 제품 대시보드</h1>
+        <p class="brand-sub">삼성닷컴 기준 스펙 · 세일즈 가이드 · FAQ</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="primary small" id="addProductBtn" type="button"></button>
+    </div>
+  </header>
+
+  <section class="controls-bar">
+    <div class="search-box">
+      <span id="searchIconWrap" style="position:absolute;left:13px;display:flex;pointer-events:none;color:var(--quiet);"></span>
+      <input id="searchInput" class="search-input" type="search" placeholder="스펙·가이드·FAQ 검색">
+      <button id="searchClear" class="search-clear" type="button" aria-label="검색어 지우기"></button>
+    </div>
+    <div id="productStrip" class="product-strip" role="tablist" aria-label="제품 선택"></div>
+  </section>
+
+  <section id="heroContainer"></section>
+  <nav id="tabBar" class="tab-bar" role="tablist" aria-label="항목 보기"></nav>
+  <main id="contentContainer"></main>
+
+  <section class="data-bar">
+    <div class="data-bar-text">
+      <p class="data-bar-title">데이터 백업 · 공유 (JSON)</p>
+      <p class="data-bar-desc">수정한 내용은 현재 브라우저에 자동 저장돼요. 다른 PC나 팀원과 나누려면 JSON으로 내보내거나 불러오세요.</p>
+    </div>
+    <div class="data-bar-actions">
+      <label class="btn-link small" style="cursor:pointer;">
+        <input id="importInput" type="file" accept="application/json,.json" hidden>
+        <span id="importLabel"></span>
+      </label>
+      <a class="btn-link small" id="exportBtn" download="samsung-products.json" href="#"></a>
+      <button class="small danger" id="resetBtn" type="button">초기화</button>
+    </div>
+  </section>
+</div>
+
+<div id="sheetBackdrop" class="sheet-backdrop" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h2 id="sheetTitle" class="sheet-title">항목 편집</h2>
+      <button id="sheetCloseBtn" class="icon-btn" type="button" aria-label="닫기"></button>
+    </div>
+    <form id="sheetForm" style="display:flex;flex-direction:column;gap:12px;">
+      <div id="sheetFields" style="display:flex;flex-direction:column;gap:12px;"></div>
+      <div class="sheet-foot">
+        <button id="sheetCancelBtn" type="button">취소</button>
+        <button id="sheetSaveBtn" class="primary" type="submit">저장</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+const ICONS = {
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  search: '<circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  pencil: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
+  chevDown: '<polyline points="6 9 12 15 18 9"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>'
+};
+function icon(name, sm) {
+  return `<svg class="icon${sm ? " sm" : ""}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ""}</svg>`;
+}
+
+const DEFAULT_PRODUCTS = [
+  {
+    id: "ku98uh9000fxkr",
+    name: "2026 Crystal UHD UH9000",
+    shortName: "UH9000 98\"",
+    model: "KU98UH9000FXKR",
+    category: "98인치 TV (247cm)",
+    year: "2026년형",
+    launchPrice: "4,290,000원",
+    marketPrice: "3,475,610원",
+    marketNote: "에누리 무료배송 기준 (2026-12-30)",
+    sourceUrl: "https://org-sec-b2c.samsung.com/sec/tvs/uhd-uh9000-d2c/KU98UH9000FXKR",
+    quickStats: [
+      { label: "해상도 · 주사율", value: "4K UHD · 144Hz" },
+      { label: "화질 엔진", value: "2세대 AI 4K" },
+      { label: "사운드", value: "2.0ch · 20W" }
+    ],
+    specs: [
+      { id: "s1", group: "디스플레이 · 화질", key: "화면 크기 / 패널", val: "247cm (98인치) · Crystal UHD (LED)" },
+      { id: "s2", group: "디스플레이 · 화질", key: "해상도 / 주사율", val: "3,840 × 2,160 · 144Hz (VRR 지원, 2K 240Hz DLG)" },
+      { id: "s3", group: "디스플레이 · 화질", key: "화질 엔진", val: "2세대 AI 4K 프로세서 (20개 뉴럴 네트워크)" },
+      { id: "s4", group: "디스플레이 · 화질", key: "HDR / 디밍", val: "HDR10+, HDR+, 오토 HDR 리마스터링 · Supreme UHD Dimming" },
+      { id: "s5", group: "사운드", key: "채널 / 출력", val: "2.0채널 · 20W" },
+      { id: "s6", group: "사운드", key: "주요 음향 기술", val: "사운드 최적화+, 액티브 보이스, Q-Symphony(동시출력)" },
+      { id: "s7", group: "게임 · 스마트 · 연결", key: "운영체제", val: "Tizen™ Smart TV" },
+      { id: "s8", group: "게임 · 스마트 · 연결", key: "HDMI / USB / 무선", val: "HDMI 2.1 × 3 (eARC, 4K 144Hz), USB-A × 2, 옵티컬, Wi-Fi 5, BT 5.3" },
+      { id: "s9", group: "게임 · 스마트 · 연결", key: "게임 기능", val: "모션 터보 144Hz, VRR, ALLM, FreeSync, 게임모드" },
+      { id: "s10", group: "크기 · 무게 · 전원", key: "스탠드 제외 (mm)", val: "2,181.1 × 1,244.1 × 63.5mm (51.8kg)" },
+      { id: "s11", group: "크기 · 무게 · 전원", key: "스탠드 포함 (mm)", val: "2,181.1 × 1,298.2 × 402.3mm (53.4kg)" },
+      { id: "s12", group: "크기 · 무게 · 전원", key: "포장 크기 / 중량", val: "2,370 × 1,404 × 275mm (76.0kg) · 베사홀 600×400mm" },
+      { id: "s13", group: "크기 · 무게 · 전원", key: "소비전력 / 보증", val: "정격 490W (평균 223W) · 무상 패널 2년 / 부품 1년" }
+    ],
+    sales: [
+      { id: "g1", type: "point", title: "300만 원대 중반 98인치 초대형 진입 모델", body: "98인치 초대형 화면을 300만 원대(출시가 429만 원, 온라인 347만 원대)에 들일 수 있어 가성비가 가장 뛰어납니다." },
+      { id: "g2", type: "point", title: "초대형 화면에 맞춘 4K 144Hz + AI 업스케일링", body: "2세대 AI 4K 프로세서와 초대형 화질 강화 기능으로 저화질 방송·OTT도 또렷하게 보정하며, HDMI 2.1 포트 3개 모두 4K 144Hz를 지원합니다." },
+      { id: "g3", type: "target", title: "추천 고객층", body: "넓은 거실(권장 시청거리 3.0m 이상)에서 영화·스포츠·콘솔 게임을 큰 화면으로 즐기되 1,000만 원대 예산이 부담되는 가정이나 회의실·매장용." },
+      { id: "g4", type: "compare", title: "Neo QLED(QNF90) 대비 선택 포인트", body: "명암비·HDR 밝기·스피커 출력(20W vs 60W)·두께(63.5mm vs 31.1mm)는 QNF90이 확실히 우위. 대신 UH9000은 사운드바를 별도 조합해도 가격 메리트가 큽니다." },
+      { id: "g5", type: "caution", title: "반입·설치 체크", body: "포장 박스 길이가 237cm, 무게가 76kg이므로 엘리베이터 대각선 길이·현관문 통과 여부와 벽면 베사홀(600×400mm) 하중을 사전 확인하세요." }
+    ],
+    faq: [
+      { id: "f1", q: "벽걸이 설치 시 필요한 베사홀 규격은 무엇인가요?", a: "600 × 400mm 규격이며, 스탠드 제외 본체 무게는 51.8kg입니다. 콘크리트 등 하중이 충분한 벽면인지 설치 전 확인이 필요합니다." },
+      { id: "f2", q: "PC나 콘솔 게임기로 144Hz, 240Hz가 모두 되나요?", a: "HDMI 2.1 포트 3개 모두 최대 4K 144Hz(VRR)를 지원합니다. 2K 240Hz는 게임 모드를 활성화한 지원 PC 환경에서 사용할 수 있습니다." },
+      { id: "f3", q: "오토 HDR 리마스터링은 기본으로 켜져 있나요?", a: "기본 설정은 꺼짐 상태이며, [화면 > 전문가 설정 > 오토 HDR 리마스터링]에서 직접 켤 수 있습니다. 게임 모드에서는 자동 활성화됩니다." },
+      { id: "f4", q: "에너지소비효율등급은 몇 등급인가요?", a: "초대형 TV 특성상 에너지소비효율등급 '비대상' 모델입니다. 정격 소비전력은 490W, 평균 소비전력은 223W입니다." }
+    ]
+  },
+  {
+    id: "kq98qnf90afxkr",
+    name: "2025 Neo QLED QNF90",
+    shortName: "QNF90 98\"",
+    model: "KQ98QNF90AFXKR",
+    category: "98인치 TV (247cm)",
+    year: "2025년형",
+    launchPrice: "—",
+    marketPrice: "12,159,400원",
+    marketNote: "TekCheck G마켓 확인 기준",
+    sourceUrl: "https://www.samsung.com/sec/",
+    quickStats: [
+      { label: "해상도 · 주사율", value: "4K UHD · 최대 165Hz" },
+      { label: "화질 엔진", value: "3세대 AI 4K" },
+      { label: "사운드", value: "4.2.2ch · 60W" }
+    ],
+    specs: [
+      { id: "s1", group: "디스플레이 · 화질", key: "화면 크기 / 패널", val: "247cm (98인치) · Neo QLED (Mini LED)" },
+      { id: "s2", group: "디스플레이 · 화질", key: "해상도 / 주사율", val: "3,840 × 2,160 · 120Hz (최대 165Hz)" },
+      { id: "s3", group: "디스플레이 · 화질", key: "화질 엔진", val: "3세대 AI 4K 프로세서 (4K AI 업스케일링 Pro)" },
+      { id: "s4", group: "디스플레이 · 화질", key: "HDR / 명암비", val: "Neo Quantum HDR+, HDR10+ (ADAPTIVE/GAMING), Quantum Matrix Plus" },
+      { id: "s5", group: "사운드", key: "채널 / 출력", val: "4.2.2채널 · 60W" },
+      { id: "s6", group: "사운드", key: "주요 음향 기술", val: "돌비 애트모스, 무빙 사운드+, Q-Symphony, 액티브 보이스 Pro" },
+      { id: "s7", group: "게임 · 스마트 · 연결", key: "HDMI / 무선", val: "HDMI 2.1 × 4 (4K 165Hz, eARC), USB-A × 2, Wi-Fi 5, BT 5.3" },
+      { id: "s8", group: "게임 · 스마트 · 연결", key: "스마트 허브", val: "SmartThings / Matter 허브, Apple AirPlay, 멀티뷰" },
+      { id: "s9", group: "크기 · 무게 · 전원", key: "스탠드 제외 (mm)", val: "2,185.1 × 1,249.3 × 31.1mm (61.4kg)" },
+      { id: "s10", group: "크기 · 무게 · 전원", key: "스탠드 포함 (mm)", val: "2,185.1 × 1,305.9 × 364.9mm (70.6kg)" },
+      { id: "s11", group: "크기 · 무게 · 전원", key: "포장 크기 / 소비전력", val: "2,370 × 1,420 × 275mm (90.7kg) · 정격 475W (평균 147W)" }
+    ],
+    sales: [
+      { id: "g1", type: "point", title: "밝은 거실에서도 압도적인 Neo QLED 명암비", body: "Quantum Matrix Technology Plus 미니 LED 로컬디밍과 와이드 시야각으로 낮에도 선명하고 블랙 표현이 깊습니다." },
+      { id: "g2", type: "point", title: "31.1mm NeoSlim 초슬림 디자인 + 4.2.2ch 60W", body: "UH9000(두께 63.5mm) 대비 절반 수준 두께로 벽걸이 밀착감이 뛰어나며, 내장 사운드만으로 돌비 애트모스 입체음을 구현합니다." },
+      { id: "g3", type: "target", title: "추천 고객층", body: "채광이 강한 거실에서 화질·블랙·사운드 타협 없이 4K 최상위 98인치를 찾는 프리미엄 홈시어터 고객." },
+      { id: "g4", type: "caution", title: "중량 주의", body: "포장 중량이 90.7kg으로 매우 무거우며, 스탠드 제외 본체만 61.4kg입니다. 전문 설치팀과 벽면 보강 상태를 반드시 점검하세요." }
+    ],
+    faq: [
+      { id: "f1", q: "4K 165Hz는 모든 HDMI 포트에서 지원하나요?", a: "네, HDMI 1~4번 총 4개 포트 모두 4K 165Hz와 eARC, FreeSync Premium Pro를 지원합니다." },
+      { id: "f2", q: "스마트홈 허브를 따로 사야 하나요?", a: "아니요, SmartThings Hub와 Matter Hub, Zigbee 기능이 내장되어 있어 별도 허브 없이 IoT 기기를 연동할 수 있습니다." }
+    ]
+  },
+  {
+    id: "kq98qnf990fxkr",
+    name: "2025 Neo QLED 8K QNF990",
+    shortName: "QNF990 8K",
+    model: "KQ98QNF990FXKR",
+    category: "98인치 8K TV (247cm)",
+    year: "2025년형",
+    launchPrice: "50,400,000원",
+    marketPrice: "50,694,580원",
+    marketNote: "TekCheck G마켓 확인 기준",
+    sourceUrl: "https://www.samsung.com/sec/",
+    quickStats: [
+      { label: "해상도 · 주사율", value: "8K UHD · 120Hz" },
+      { label: "화질 엔진", value: "3세대 AI 8K" },
+      { label: "사운드", value: "6.4.4ch · 120W" }
+    ],
+    specs: [
+      { id: "s1", group: "디스플레이 · 화질", key: "화면 크기 / 패널", val: "247cm (98인치) · Neo QLED 8K" },
+      { id: "s2", group: "디스플레이 · 화질", key: "해상도 / 주사율", val: "7,680 × 4,320 · 120Hz" },
+      { id: "s3", group: "디스플레이 · 화질", key: "화질 엔진 / 디밍", val: "3세대 AI 8K 프로세서 (NQ8 AI Gen3) · 울티메이트 8K 디밍 프로" },
+      { id: "s4", group: "디스플레이 · 화질", key: "반사 방지 / 캘리브레이션", val: "화면반사 방지 · 스마트 캘리브레이션 Pro" },
+      { id: "s5", group: "사운드", key: "채널 / 출력", val: "6.4.4채널 · 120W · 돌비 애트모스" },
+      { id: "s6", group: "게임 · 스마트 · 연결", key: "연결 박스", val: "무선 원 커넥트 박스 · HDMI 2.1 × 5, USB-A × 3, USB-C × 1" },
+      { id: "s7", group: "크기 · 무게 · 전원", key: "스탠드 제외 (mm)", val: "2,179 × 1,240.3 × 19.9mm (68.0kg)" },
+      { id: "s8", group: "크기 · 무게 · 전원", key: "스탠드 포함 (mm)", val: "2,179 × 1,316.4 × 369.6mm (86.5kg) · 소비전력 610W" }
+    ],
+    sales: [
+      { id: "g1", type: "point", title: "19.9mm 초박형 + 무선 원 커넥트 박스", body: "셋톱박스·콘솔선을 TV 뒤로 직접 연결하지 않고 무선 원 커넥트 박스로 정리해 갤러리 같은 거실 연출이 가능합니다." },
+      { id: "g2", type: "point", title: "플래그십 8K · 120W 6.4.4ch 사운드", body: "3,300만 화소 8K 해상도와 반사 방지 코팅, 120W 출력으로 현존 삼성 98인치 최상위 라인업입니다." },
+      { id: "g3", type: "target", title: "추천 고객층", body: "최고 사양 플래그십과 인테리어 미니멀리즘(무선 연결)을 동시에 원하는 VVIP 주거·임원실 고객." }
+    ],
+    faq: [
+      { id: "f1", q: "일반 4K 콘텐츠도 8K 화질로 보이나요?", a: "3세대 AI 8K 프로세서(NQ8 AI Gen3)의 AI 업스케일링을 통해 4K 이하 콘텐츠도 8K급 디테일로 보정해 재생합니다." },
+      { id: "f2", q: "HDMI 포트는 몇 개이고 어디에 연결하나요?", a: "총 5개의 HDMI 2.1 포트를 무선 원 커넥트 박스에 연결합니다. TV 본체는 전원선 위주로 깔끔하게 설치할 수 있습니다." }
+    ]
+  }
+];
+
+const KEY_PREFIX = "sp_v1_";
+const DEL_PREFIX = "sp_del_";
+const GUIDE_META = {
+  point: { label: "핵심 소구점", cls: "point" },
+  target: { label: "추천 고객", cls: "target" },
+  compare: { label: "비교 포인트", cls: "compare" },
+  caution: { label: "설치 · 주의", cls: "caution" }
+};
+const TABS = [
+  { id: "specs", label: "핵심 스펙" },
+  { id: "sales", label: "세일즈 가이드" },
+  { id: "faq", label: "FAQ" },
+  { id: "compare", label: "모델 비교" }
+];
+
+let state = { products: [], activeId: null, activeTab: "specs", query: "", openFaqIds: new Set() };
+
+function safeClone(o) { return JSON.parse(JSON.stringify(o)); }
+function uid(p) { return p + "_" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function esc(s) { return String(s ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+function loadProducts() {
+  const map = new Map();
+  DEFAULT_PRODUCTS.forEach(p => { if (localStorage.getItem(DEL_PREFIX + p.id) !== "1") map.set(p.id, safeClone(p)); });
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith(KEY_PREFIX)) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(k));
+        if (parsed && parsed.id && localStorage.getItem(DEL_PREFIX + parsed.id) !== "1") map.set(parsed.id, parsed);
+      } catch (e) {}
+    }
+  }
+  return Array.from(map.values());
+}
+function saveProduct(prod) {
+  localStorage.removeItem(DEL_PREFIX + prod.id);
+  localStorage.setItem(KEY_PREFIX + prod.id, JSON.stringify(prod));
+}
+function deleteProduct(id) {
+  localStorage.removeItem(KEY_PREFIX + id);
+  if (DEFAULT_PRODUCTS.some(p => p.id === id)) localStorage.setItem(DEL_PREFIX + id, "1");
+}
+function resetAllData() {
+  const toRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && (k.startsWith(KEY_PREFIX) || k.startsWith(DEL_PREFIX))) toRemove.push(k);
+  }
+  toRemove.forEach(k => localStorage.removeItem(k));
+  state.products = safeClone(DEFAULT_PRODUCTS);
+  state.activeId = state.products[0]?.id || null;
+  state.openFaqIds.clear();
+  render();
+  toast("기본 데이터로 초기화했어요");
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+}
+function getActiveProduct() { return state.products.find(p => p.id === state.activeId) || state.products[0] || null; }
+function matchesQuery(t) { const q = state.query.trim().toLowerCase(); return !q || String(t ?? "").toLowerCase().includes(q); }
+
+function updateExportLink() {
+  const btn = document.getElementById("exportBtn");
+  const blob = new Blob([JSON.stringify(state.products, null, 2)], { type: "application/json;charset=utf-8" });
+  if (btn._url) URL.revokeObjectURL(btn._url);
+  btn._url = URL.createObjectURL(blob);
+  btn.href = btn._url;
+}
+
+function render() {
+  updateExportLink();
+  renderProductStrip();
+  renderHero();
+  renderTabBar();
+  renderContent();
+}
+
+function renderProductStrip() {
+  const strip = document.getElementById("productStrip");
+  if (!state.products.length) { strip.innerHTML = ""; return; }
+  const active = getActiveProduct();
+  strip.innerHTML = state.products.map(p => {
+    const isActive = active && p.id === active.id;
+    return `<button class="prod-chip${isActive ? " active" : ""}" role="tab" aria-selected="${isActive}" data-prod="${esc(p.id)}" type="button">${esc(p.shortName || p.name)}</button>`;
+  }).join("");
+  strip.querySelectorAll("[data-prod]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeId = btn.dataset.prod;
+      sessionStorage.setItem("sp_active_id", state.activeId);
+      render();
+    });
+  });
+}
+
+function renderHero() {
+  const container = document.getElementById("heroContainer");
+  const p = getActiveProduct();
+  if (!p) {
+    container.innerHTML = `<div class="card"><p class="empty-state">등록된 제품이 없습니다. 오른쪽 위 <strong>제품 추가</strong> 버튼으로 첫 제품을 등록해 주세요.</p></div>`;
+    return;
+  }
+  const stats = (p.quickStats && p.quickStats.length) ? p.quickStats : [
+    { label: "모델코드", value: p.model || "—" },
+    { label: "스펙 항목", value: `${(p.specs || []).length}개` },
+    { label: "가이드 · FAQ", value: `${(p.sales || []).length} / ${(p.faq || []).length}` }
+  ];
+  const priceMain = (p.marketPrice && p.marketPrice !== "—") ? p.marketPrice : (p.launchPrice || "—");
+  const priceClean = priceMain.endsWith("원") ? `${esc(priceMain.slice(0, -1))}<span class="unit">원</span>` : esc(priceMain);
+  const priceSub = [];
+  if (p.launchPrice && p.launchPrice !== "—" && p.launchPrice !== priceMain) priceSub.push(`출시가 ${p.launchPrice}`);
+  if (p.marketNote) priceSub.push(p.marketNote);
+
+  const sourceBtn = p.sourceUrl ? `<a class="btn-link primary small" href="${esc(p.sourceUrl)}" target="_blank" rel="noopener noreferrer">${icon("link", true)} 삼성닷컴 보기</a>` : "";
+
+  container.innerHTML = `
+    <div class="hero-card">
+      <div class="hero-top">
+        <div style="min-width:0;">
+          <div class="hero-meta">
+            <span class="hero-badge">${esc(p.category || "제품")}</span>
+            ${p.year ? `<span>${esc(p.year)}</span>` : ""}
+          </div>
+          <h2 class="hero-title">${esc(p.name)}</h2>
+          <p class="hero-model">${esc(p.model || "")}</p>
+        </div>
+        <div class="row-actions">
+          <button class="small" id="editProdBtn" type="button" aria-label="제품 정보 수정">${icon("pencil", true)}</button>
+          <button class="small" id="delProdBtn" type="button" aria-label="제품 삭제">${icon("trash", true)}</button>
+        </div>
+      </div>
+      <div class="hero-price-row">
+        <div class="hero-price">${priceClean}</div>
+        ${priceSub.length ? `<div class="hero-price-sub">${esc(priceSub.join(" · "))}</div>` : ""}
+      </div>
+      <div class="hero-stats">
+        ${stats.map(st => `<div class="hero-stat"><div class="hero-stat-label">${esc(st.label)}</div><div class="hero-stat-val">${esc(st.value)}</div></div>`).join("")}
+      </div>
+      <div class="hero-actions">
+        ${sourceBtn}
+        <button class="small" id="heroAddSpecBtn" type="button">${icon("plus", true)} 스펙 추가</button>
+        <button class="small" id="heroAddFaqBtn" type="button">${icon("plus", true)} FAQ 추가</button>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("editProdBtn").addEventListener("click", () => openProductSheet(p));
+  document.getElementById("delProdBtn").addEventListener("click", () => openDeleteConfirm(
+    "제품 삭제", `「${p.name}」 제품을 대시보드에서 삭제할까요?`,
+    () => {
+      deleteProduct(p.id);
+      state.products = state.products.filter(x => x.id !== p.id);
+      state.activeId = state.products[0]?.id || null;
+      if (state.activeId) sessionStorage.setItem("sp_active_id", state.activeId);
+      render();
+      toast("제품을 삭제했어요");
+    }
+  ));
+  document.getElementById("heroAddSpecBtn").addEventListener("click", () => { state.activeTab = "specs"; renderTabBar(); renderContent(); openSpecSheet(p, null); });
+  document.getElementById("heroAddFaqBtn").addEventListener("click", () => { state.activeTab = "faq"; renderTabBar(); renderContent(); openFaqSheet(p, null); });
+}
+
+function renderTabBar() {
+  const bar = document.getElementById("tabBar");
+  const p = getActiveProduct();
+  bar.innerHTML = TABS.map(t => {
+    let count = "";
+    if (p) {
+      if (t.id === "specs") count = (p.specs || []).length;
+      if (t.id === "sales") count = (p.sales || []).length;
+      if (t.id === "faq") count = (p.faq || []).length;
+      if (t.id === "compare") count = state.products.length;
+    }
+    const active = state.activeTab === t.id;
+    return `<button class="tab-btn${active ? " active" : ""}" role="tab" aria-selected="${active}" data-tab="${t.id}" type="button">${t.label} <span class="tab-count">${count}</span></button>`;
+  }).join("");
+  bar.querySelectorAll("[data-tab]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.activeTab = btn.dataset.tab;
+      sessionStorage.setItem("sp_active_tab", state.activeTab);
+      renderTabBar();
+      renderContent();
+    });
+  });
+}
+
+function renderContent() {
+  const c = document.getElementById("contentContainer");
+  const p = getActiveProduct();
+  if (!p) { c.innerHTML = ""; return; }
+  if (state.activeTab === "specs") renderSpecs(c, p);
+  else if (state.activeTab === "sales") renderSales(c, p);
+  else if (state.activeTab === "faq") renderFaq(c, p);
+  else if (state.activeTab === "compare") renderCompare(c, p);
+}
+
+function renderSpecs(container, p) {
+  const items = (p.specs || []).filter(s => matchesQuery(s.group) || matchesQuery(s.key) || matchesQuery(s.val));
+  const grouped = new Map();
+  items.forEach(item => {
+    const g = item.group || "기본 스펙";
+    if (!grouped.has(g)) grouped.set(g, []);
+    grouped.get(g).push(item);
+  });
+  const body = items.length ? `<div class="spec-grid">${Array.from(grouped.entries()).map(([gName, rows]) => `
+    <div>
+      <p class="spec-group-name">${esc(gName)}</p>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${rows.map(r => `
+          <div class="spec-row">
+            <div class="spec-row-body"><span class="spec-key">${esc(r.key)}</span><span class="spec-val">${esc(r.val)}</span></div>
+            <div class="row-actions">
+              <button type="button" data-edit-spec="${esc(r.id)}" aria-label="스펙 수정">${icon("pencil", true)}</button>
+              <button class="del" type="button" data-del-spec="${esc(r.id)}" aria-label="스펙 삭제">${icon("trash", true)}</button>
+            </div>
+          </div>`).join("")}
+      </div>
+    </div>`).join("")}</div>` : `<p class="empty-state">${state.query ? "검색어와 맞는 스펙이 없어요." : "등록된 스펙이 없어요."}</p>`;
+
+  container.innerHTML = `<div class="card"><div class="card-head"><div><h3 class="card-title">핵심 스펙</h3><p class="card-sub">삼성닷컴 사양표 기준으로 자유롭게 수정·추가할 수 있어요</p></div><button class="small primary" id="addSpecBtn" type="button">${icon("plus", true)} 추가</button></div>${body}</div>`;
+  document.getElementById("addSpecBtn").addEventListener("click", () => openSpecSheet(p, null));
+  container.querySelectorAll("[data-edit-spec]").forEach(btn => btn.addEventListener("click", () => {
+    const t = p.specs.find(x => x.id === btn.dataset.editSpec); if (t) openSpecSheet(p, t);
+  }));
+  container.querySelectorAll("[data-del-spec]").forEach(btn => btn.addEventListener("click", () => {
+    const t = p.specs.find(x => x.id === btn.dataset.delSpec); if (!t) return;
+    openDeleteConfirm("스펙 삭제", `「${t.key}」 항목을 삭제할까요?`, () => { p.specs = p.specs.filter(x => x.id !== t.id); saveProduct(p); render(); toast("스펙을 삭제했어요"); });
+  }));
+}
+
+function renderSales(container, p) {
+  const items = (p.sales || []).filter(g => matchesQuery(g.title) || matchesQuery(g.body) || matchesQuery((GUIDE_META[g.type] || {}).label));
+  const body = items.length ? `<div class="guide-list">${items.map(g => {
+    const m = GUIDE_META[g.type] || GUIDE_META.point;
+    return `<div class="guide-item"><div class="guide-top"><div class="guide-tag-row"><span class="dot ${m.cls}"></span><span>${m.label}</span></div><div class="row-actions"><button type="button" data-edit-sale="${esc(g.id)}" aria-label="수정">${icon("pencil", true)}</button><button class="del" type="button" data-del-sale="${esc(g.id)}" aria-label="삭제">${icon("trash", true)}</button></div></div><h4 class="guide-title">${esc(g.title)}</h4><p class="guide-body">${esc(g.body)}</p></div>`;
+  }).join("")}</div>` : `<p class="empty-state">${state.query ? "검색어와 맞는 가이드가 없어요." : "등록된 세일즈 가이드가 없어요."}</p>`;
+
+  container.innerHTML = `<div class="card"><div class="card-head"><div><h3 class="card-title">세일즈 가이드</h3><p class="card-sub">핵심 소구점, 추천 고객, 비교 포인트, 설치 주의사항</p></div><button class="small primary" id="addSaleBtn" type="button">${icon("plus", true)} 추가</button></div>${body}</div>`;
+  document.getElementById("addSaleBtn").addEventListener("click", () => openSaleSheet(p, null));
+  container.querySelectorAll("[data-edit-sale]").forEach(btn => btn.addEventListener("click", () => {
+    const t = p.sales.find(x => x.id === btn.dataset.editSale); if (t) openSaleSheet(p, t);
+  }));
+  container.querySelectorAll("[data-del-sale]").forEach(btn => btn.addEventListener("click", () => {
+    const t = p.sales.find(x => x.id === btn.dataset.delSale); if (!t) return;
+    openDeleteConfirm("세일즈 가이드 삭제", `「${t.title}」 항목을 삭제할까요?`, () => { p.sales = p.sales.filter(x => x.id !== t.id); saveProduct(p); render(); toast("가이드를 삭제했어요"); });
+  }));
+}
+
+function renderFaq(container, p) {
+  const items = (p.faq || []).filter(f => matchesQuery(f.q) || matchesQuery(f.a));
+  const body = items.length ? `<div class="faq-list">${items.map((f, idx) => {
+    const isOpen = state.openFaqIds.has(f.id) || !!state.query || (idx === 0 && state.openFaqIds.size === 0);
+    if (idx === 0 && state.openFaqIds.size === 0) state.openFaqIds.add(f.id);
+    return `<div class="faq-item${isOpen ? " open" : ""}"><button class="faq-trigger" type="button" data-toggle-faq="${esc(f.id)}" aria-expanded="${isOpen}"><span>Q. ${esc(f.q)}</span>${icon("chevDown")}</button><div class="faq-answer-wrap"><p class="faq-answer">${esc(f.a)}</p><div class="faq-foot"><button class="small" type="button" data-edit-faq="${esc(f.id)}">${icon("pencil", true)} 수정</button><button class="small danger" type="button" data-del-faq="${esc(f.id)}">${icon("trash", true)} 삭제</button></div></div></div>`;
+  }).join("")}</div>` : `<p class="empty-state">${state.query ? "검색어와 맞는 FAQ가 없어요." : "등록된 FAQ가 없어요."}</p>`;
+
+  container.innerHTML = `<div class="card"><div class="card-head"><div><h3 class="card-title">자주 묻는 질문 (FAQ)</h3><p class="card-sub">질문을 눌러 답변을 펼쳐 보세요</p></div><button class="small primary" id="addFaqBtn" type="button">${icon("plus", true)} 추가</button></div>${body}</div>`;
+  document.getElementById("addFaqBtn").addEventListener("click", () => openFaqSheet(p, null));
+  container.querySelectorAll("[data-toggle-faq]").forEach(btn => btn.addEventListener("click", () => {
+    const id = btn.dataset.toggleFaq;
+    if (state.openFaqIds.has(id)) state.openFaqIds.delete(id); else state.openFaqIds.add(id);
+    const open = state.openFaqIds.has(id);
+    btn.closest(".faq-item").classList.toggle("open", open);
+    btn.setAttribute("aria-expanded", open);
+  }));
+  container.querySelectorAll("[data-edit-faq]").forEach(btn => btn.addEventListener("click", () => {
+    const t = p.faq.find(x => x.id === btn.dataset.editFaq); if (t) openFaqSheet(p, t);
+  }));
+  container.querySelectorAll("[data-del-faq]").forEach(btn => btn.addEventListener("click", () => {
+    const t = p.faq.find(x => x.id === btn.dataset.delFaq); if (!t) return;
+    openDeleteConfirm("FAQ 삭제", `「${t.q}」 질문을 삭제할까요?`, () => { p.faq = p.faq.filter(x => x.id !== t.id); state.openFaqIds.delete(t.id); saveProduct(p); render(); toast("FAQ를 삭제했어요"); });
+  }));
+}
+
+function getSpecVal(p, kw) {
+  const f = (p.specs || []).find(s => (s.key || "").includes(kw));
+  return f ? f.val : "—";
+}
+function renderCompare(container, active) {
+  const rows = [
+    { label: "모델코드", fn: p => p.model || "—" },
+    { label: "연식", fn: p => p.year || "—" },
+    { label: "참고 가격", fn: p => (p.marketPrice && p.marketPrice !== "—") ? p.marketPrice : (p.launchPrice || "—") },
+    { label: "해상도 · 주사율", fn: p => getSpecVal(p, "해상도") },
+    { label: "화질 엔진", fn: p => getSpecVal(p, "화질 엔진") },
+    { label: "사운드", fn: p => getSpecVal(p, "채널") },
+    { label: "크기 (스탠드 제외)", fn: p => getSpecVal(p, "스탠드 제외") },
+    { label: "스펙 / 가이드 / FAQ", fn: p => `${(p.specs||[]).length} / ${(p.sales||[]).length} / ${(p.faq||[]).length}` }
+  ];
+  container.innerHTML = `<div class="card"><div class="card-head"><div><h3 class="card-title">등록 제품 한눈에 비교</h3><p class="card-sub">현재 선택된 모델(${esc(active.shortName || active.name)})을 강조했어요</p></div></div><div class="table-scroll"><table class="cmp-table"><thead><tr><th>항목</th>${state.products.map(p => `<th>${esc(p.shortName || p.name)}</th>`).join("")}</tr></thead><tbody>${rows.map(r => `<tr><td class="label-col">${r.label}</td>${state.products.map(p => `<td class="${p.id === active.id ? "active-col" : ""}">${esc(r.fn(p))}</td>`).join("")}</tr>`).join("")}</tbody></table></div></div>`;
+}
+
+/* Modal helpers */
+const sheetBackdrop = document.getElementById("sheetBackdrop");
+const sheetTitle = document.getElementById("sheetTitle");
+const sheetFields = document.getElementById("sheetFields");
+const sheetSaveBtn = document.getElementById("sheetSaveBtn");
+const sheetForm = document.getElementById("sheetForm");
+let currentSubmit = null;
+
+function openSheet(title, html, saveLabel, onSubmit, isDanger) {
+  sheetTitle.textContent = title;
+  sheetFields.innerHTML = html;
+  sheetSaveBtn.textContent = saveLabel || "저장";
+  sheetSaveBtn.className = isDanger ? "danger" : "primary";
+  currentSubmit = onSubmit;
+  sheetBackdrop.classList.add("open");
+  const first = sheetFields.querySelector("input, textarea, select");
+  if (first) setTimeout(() => first.focus(), 50);
+}
+function closeSheet() { sheetBackdrop.classList.remove("open"); currentSubmit = null; }
+document.getElementById("sheetCloseBtn").addEventListener("click", closeSheet);
+document.getElementById("sheetCancelBtn").addEventListener("click", closeSheet);
+sheetBackdrop.addEventListener("click", e => { if (e.target === sheetBackdrop) closeSheet(); });
+sheetForm.addEventListener("submit", e => { e.preventDefault(); if (currentSubmit) currentSubmit(new FormData(sheetForm)); closeSheet(); });
+function openDeleteConfirm(title, message, onConfirm) {
+  openSheet(title, `<p style="margin:4px 0;font-size:14px;line-height:1.5;">${esc(message)}</p>`, "삭제", onConfirm, true);
+}
+
+function openProductSheet(prod) {
+  const isNew = !prod;
+  const p = prod || { name: "", shortName: "", model: "", category: "TV", year: "2026년형", launchPrice: "", marketPrice: "", marketNote: "", sourceUrl: "https://www.samsung.com/sec/" };
+  openSheet(isNew ? "새 제품 추가" : "제품 정보 수정", `
+    <div class="field"><label>제품명 *</label><input name="name" required value="${esc(p.name)}" placeholder="예: 2026 Neo QLED 98인치"></div>
+    <div class="field-row">
+      <div class="field"><label>짧은 이름</label><input name="shortName" value="${esc(p.shortName || "")}" placeholder="예: QNF90 98&quot;"></div>
+      <div class="field"><label>모델코드 *</label><input name="model" required value="${esc(p.model)}" placeholder="예: KQ98QNF90AFXKR"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>카테고리</label><input name="category" value="${esc(p.category || "")}" placeholder="예: 98인치 TV"></div>
+      <div class="field"><label>연식</label><input name="year" value="${esc(p.year || "")}" placeholder="예: 2026년형"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label>출시가</label><input name="launchPrice" value="${esc(p.launchPrice || "")}" placeholder="예: 4,290,000원"></div>
+      <div class="field"><label>참고 판매가</label><input name="marketPrice" value="${esc(p.marketPrice || "")}" placeholder="예: 3,475,610원"></div>
+    </div>
+    <div class="field"><label>가격 기준 메모</label><input name="marketNote" value="${esc(p.marketNote || "")}" placeholder="예: 삼성닷컴 기준"></div>
+    <div class="field"><label>삼성닷컴 링크</label><input name="sourceUrl" type="url" value="${esc(p.sourceUrl || "")}" placeholder="https://www.samsung.com/sec/..."></div>
+  `, isNew ? "제품 추가" : "저장", fd => {
+    const u = isNew ? { id: uid("p"), specs: [], sales: [], faq: [], quickStats: [] } : safeClone(prod);
+    u.name = fd.get("name").trim();
+    u.shortName = fd.get("shortName").trim() || u.name.slice(0, 12);
+    u.model = fd.get("model").trim();
+    u.category = fd.get("category").trim();
+    u.year = fd.get("year").trim();
+    u.launchPrice = fd.get("launchPrice").trim();
+    u.marketPrice = fd.get("marketPrice").trim();
+    u.marketNote = fd.get("marketNote").trim();
+    u.sourceUrl = fd.get("sourceUrl").trim();
+    saveProduct(u);
+    if (isNew) { state.products.push(u); state.activeId = u.id; sessionStorage.setItem("sp_active_id", u.id); toast("새 제품을 추가했어요"); }
+    else { const i = state.products.findIndex(x => x.id === u.id); if (i >= 0) state.products[i] = u; toast("제품 정보를 저장했어요"); }
+    render();
+  });
+}
+function openSpecSheet(prod, spec) {
+  const isNew = !spec;
+  const s = spec || { group: "디스플레이 · 화질", key: "", val: "" };
+  openSheet(isNew ? "스펙 항목 추가" : "스펙 항목 수정", `
+    <div class="field"><label>분류 그룹</label><input name="group" value="${esc(s.group)}"></div>
+    <div class="field"><label>항목명 *</label><input name="key" required value="${esc(s.key)}"></div>
+    <div class="field"><label>사양 값 *</label><textarea name="val" required>${esc(s.val)}</textarea></div>
+  `, isNew ? "추가" : "저장", fd => {
+    const next = { id: isNew ? uid("s") : spec.id, group: fd.get("group").trim() || "기본 스펙", key: fd.get("key").trim(), val: fd.get("val").trim() };
+    if (!prod.specs) prod.specs = [];
+    if (isNew) prod.specs.push(next); else { const i = prod.specs.findIndex(x => x.id === spec.id); if (i >= 0) prod.specs[i] = next; }
+    saveProduct(prod); render(); toast(isNew ? "스펙을 추가했어요" : "스펙을 수정했어요");
+  });
+}
+function openSaleSheet(prod, sale) {
+  const isNew = !sale;
+  const g = sale || { type: "point", title: "", body: "" };
+  openSheet(isNew ? "세일즈 가이드 추가" : "세일즈 가이드 수정", `
+    <div class="field"><label>구분</label><select name="type">${Object.entries(GUIDE_META).map(([k, m]) => `<option value="${k}"${g.type === k ? " selected" : ""}>${m.label}</option>`).join("")}</select></div>
+    <div class="field"><label>핵심 한 줄 *</label><input name="title" required value="${esc(g.title)}"></div>
+    <div class="field"><label>상세 설명 *</label><textarea name="body" required>${esc(g.body)}</textarea></div>
+  `, isNew ? "추가" : "저장", fd => {
+    const next = { id: isNew ? uid("g") : sale.id, type: fd.get("type"), title: fd.get("title").trim(), body: fd.get("body").trim() };
+    if (!prod.sales) prod.sales = [];
+    if (isNew) prod.sales.push(next); else { const i = prod.sales.findIndex(x => x.id === sale.id); if (i >= 0) prod.sales[i] = next; }
+    saveProduct(prod); render(); toast(isNew ? "가이드를 추가했어요" : "가이드를 수정했어요");
+  });
+}
+function openFaqSheet(prod, faq) {
+  const isNew = !faq;
+  const f = faq || { q: "", a: "" };
+  openSheet(isNew ? "FAQ 추가" : "FAQ 수정", `
+    <div class="field"><label>질문 (Q) *</label><input name="q" required value="${esc(f.q)}"></div>
+    <div class="field"><label>답변 (A) *</label><textarea name="a" required>${esc(f.a)}</textarea></div>
+  `, isNew ? "추가" : "저장", fd => {
+    const next = { id: isNew ? uid("f") : faq.id, q: fd.get("q").trim(), a: fd.get("a").trim() };
+    if (!prod.faq) prod.faq = [];
+    if (isNew) { prod.faq.push(next); state.openFaqIds.add(next.id); } else { const i = prod.faq.findIndex(x => x.id === faq.id); if (i >= 0) prod.faq[i] = next; }
+    saveProduct(prod); render(); toast(isNew ? "FAQ를 추가했어요" : "FAQ를 수정했어요");
+  });
+}
+
+/* Wire static icons & buttons */
+document.getElementById("addProductBtn").innerHTML = `${icon("plus", true)} 제품 추가`;
+document.getElementById("searchIconWrap").innerHTML = icon("search", true);
+document.getElementById("searchClear").innerHTML = icon("x", true);
+document.getElementById("sheetCloseBtn").innerHTML = icon("x");
+document.getElementById("exportBtn").innerHTML = `${icon("download", true)} JSON 내보내기`;
+document.getElementById("importLabel").innerHTML = `${icon("upload", true)} JSON 불러오기`;
+
+document.getElementById("addProductBtn").addEventListener("click", () => openProductSheet(null));
+document.getElementById("resetBtn").addEventListener("click", () => openDeleteConfirm("데이터 초기화", "브라우저에 저장된 수정·추가 내역을 모두 지우고 초기 3개 모델로 되돌릴까요?", resetAllData));
+
+document.getElementById("importInput").addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(String(reader.result));
+      const list = Array.isArray(parsed) ? parsed : [parsed];
+      let count = 0;
+      list.forEach(item => {
+        if (item && item.id && item.name) {
+          saveProduct(item);
+          const idx = state.products.findIndex(x => x.id === item.id);
+          if (idx >= 0) state.products[idx] = item;
+          else state.products.push(item);
+          count++;
+        }
+      });
+      if (count > 0) {
+        if (!state.activeId) state.activeId = state.products[0]?.id || null;
+        render();
+        toast(`${count}개 제품을 불러왔어요`);
+      } else {
+        toast("올바른 제품 JSON 형식이 아니에요");
+      }
+    } catch (err) {
+      toast("JSON 파일을 읽지 못했어요");
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file, "utf-8");
+});
+
+const searchInput = document.getElementById("searchInput");
+const searchClear = document.getElementById("searchClear");
+searchInput.addEventListener("input", () => {
+  state.query = searchInput.value;
+  searchClear.classList.toggle("show", !!state.query);
+  renderContent();
+});
+searchClear.addEventListener("click", () => {
+  searchInput.value = ""; state.query = ""; searchClear.classList.remove("show"); renderContent(); searchInput.focus();
+});
+
+/* Init */
+state.products = loadProducts();
+const savedActive = sessionStorage.getItem("sp_active_id");
+state.activeId = (savedActive && state.products.some(p => p.id === savedActive)) ? savedActive : (state.products[0]?.id || null);
+const savedTab = sessionStorage.getItem("sp_active_tab");
+if (savedTab && TABS.some(t => t.id === savedTab)) state.activeTab = savedTab;
+render();
+</script>
+</body>
+</html>
